@@ -2,8 +2,11 @@ import type { Payload } from 'payload'
 
 import { lampBody, matBody } from './lib/caseStudyBodies'
 
-const ADMIN_EMAIL = 'hello@yashraj.cc'
-const ADMIN_PASSWORD = 'ChangeMeLocal1!'
+// Admin credentials come from the environment only — never hard-code them.
+// If SEED_ADMIN_PASSWORD is unset, no admin user is created; create the first
+// user through /admin instead (Payload prompts for it when there are no users).
+const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL?.trim() || 'hello@yashraj.cc'
+const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD?.trim() || ''
 
 export async function seed(payload: Payload): Promise<void> {
   const existingStudies = await payload.find({
@@ -17,7 +20,11 @@ export async function seed(payload: Payload): Promise<void> {
   }
 
   const users = await payload.find({ collection: 'users', limit: 1 })
-  if (users.totalDocs === 0) {
+  if (users.totalDocs === 0 && !ADMIN_PASSWORD) {
+    payload.logger.warn(
+      'No admin user seeded — SEED_ADMIN_PASSWORD is not set. Create the first user at /admin.',
+    )
+  } else if (users.totalDocs === 0) {
     await payload.create({
       collection: 'users',
       data: {

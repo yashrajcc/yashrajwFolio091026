@@ -41,12 +41,9 @@ Open:
 - Site: **http://127.0.0.1:4327**
 - Admin: **http://127.0.0.1:4327/admin**
 
-On first boot, `onInit` seeds settings, 2 case studies (LAMP, MAT), writing links, and an admin user if none exists:
+On first boot, `onInit` seeds settings, 2 case studies (LAMP, MAT) and writing links. Set `SEED_ON_INIT=false` to skip seeding.
 
-- **Email:** `hello@yashraj.cc`
-- **Password:** `ChangeMeLocal1!`
-
-Change that password after first login. Set `SEED_ON_INIT=false` to skip seeding.
+An admin user is seeded **only** if none exists and `SEED_ADMIN_PASSWORD` is set in your env (email from `SEED_ADMIN_EMAIL`, default `hello@yashraj.cc`). Otherwise, open `/admin` and Payload will prompt you to create the first user. Never commit real credentials.
 
 > If `.env.local` was pulled from Vercel, it may override local SQLite with Neon. For day-to-day local work, prefer `.env` with `file:./payload.db` and remove/rename `.env.local`, or keep using Neon against the free DB.
 
